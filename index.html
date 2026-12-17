@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMPUS Learning Hub: Dashboard Modul SIM &amp; SIM Perpustakaan</title>
+  <link rel="stylesheet" href="css/style.css?v=2.1.0" />
+</head>
+<body>
+  <a href="#mainWorkspace" class="skip-link">Lewati ke konten utama</a>
+  <div id="topProgressBar" class="top-bar-load" aria-hidden="true"></div>
+
+  <div id="simpus-app-root">
+    <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
+
+    <div id="loginView" class="login-wrap hidden">
+      <div class="login-card">
+        <div class="brand-row">
+          <div class="brand-lockup">
+            <div class="brand-mark" aria-hidden="true">S</div>
+            <div>
+              <div class="brand-name">SIMPUS Learning Hub</div>
+              <div class="brand-sub">Modul Pembelajaran SIM &amp; SIM Perpustakaan</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-icon" id="loginThemeBtn" aria-label="Ubah tema gelap atau terang"></button>
+        </div>
+
+        <h1 style="font-size:22px;margin-bottom:6px">Masuk ke Ruang Belajar</h1>
+        <p style="font-size:13px;color:var(--text-body);margin-bottom:18px">
+          Masuk dengan akun dosen untuk mengelola materi, warna tema, dan data kelas, atau akun mahasiswa untuk menyinkronkan progres ke Google Sheets.
+        </p>
+
+        <form id="loginForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+          <div class="field">
+            <label for="loginUser">Username</label>
+            <input id="loginUser" class="input" type="text" autocomplete="username" placeholder="Masukkan username akun Anda" required />
+            <span id="errLoginUser" class="field-err hidden"></span>
+          </div>
+          <div class="field">
+            <label for="loginPass">Kata Sandi</label>
+            <div style="position:relative">
+              <input id="loginPass" class="input" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required style="padding-right:44px" />
+              <button type="button" id="togglePassBtn" aria-label="Tampilkan atau sembunyikan kata sandi" style="position:absolute;right:4px;top:3px;min-height:36px;min-width:36px;border:0;background:transparent;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center"></button>
+            </div>
+            <span id="errLoginPass" class="field-err hidden"></span>
+          </div>
+          <div id="loginAlert" class="alert alert-bad hidden" role="alert"></div>
+          <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-full">Masuk ke Dashboard</button>
+          <button id="backFrontofficeBtn" type="button" class="btn btn-full">Kembali ke Frontoffice (Belajar Tanpa Login)</button>
+        </form>
+
+        <div id="demoLoginStrip" class="demo-strip hidden">
+          <div class="demo-strip-title">Mode Demo Lokal (Pratinjau Interaktif)</div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px">
+            Server GAS belum dihubungkan di <code>js/config.js</code>. Anda dapat langsung mencoba aplikasi secara penuh dengan data simulasi lokal.
+          </p>
+          <div class="grid-2">
+            <button type="button" id="btnDemoAdmin" class="btn btn-primary btn-sm">Masuk Demo Dosen</button>
+            <button type="button" id="btnDemoPeserta" class="btn btn-sm">Masuk Demo Mahasiswa</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--text-muted)">Cek keaslian sertifikat atau laporan?</span>
+          <button type="button" id="openVerifyBtn" class="btn btn-sm">Verifikasi Kode Dokumen</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="appShellWrap">
+      <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+      <div class="app-shell">
+        <aside id="leftSidebar" class="left-rail" aria-label="Navigasi utama">
+          <div>
+            <div class="rail-head">
+              <div class="brand-lockup">
+                <div class="brand-mark" aria-hidden="true">S</div>
+                <div>
+                  <div class="brand-name" style="font-size:15px">SIMPUS Learn</div>
+                  <div id="brandOrgLabel" class="brand-sub">Prodi IPII</div>
+                </div>
+              </div>
+              <button type="button" id="closeDrawerBtn" class="btn btn-icon mobile-menu-btn" aria-label="Tutup menu navigasi"></button>
+            </div>
+            <nav id="sidebarNav" class="nav-list" aria-label="Menu pembelajaran"></nav>
+          </div>
+          <div class="rail-foot">
+            <button type="button" id="logoutBtn" class="btn btn-full" style="justify-content:flex-start"></button>
+          </div>
+        </aside>
+
+        <main id="mainWorkspace" class="center-work" tabindex="-1">
+          <header class="top-utility">
+            <div class="search-wrap">
+              <button type="button" id="openDrawerBtn" class="btn mobile-menu-btn" aria-expanded="false" aria-controls="leftSidebar">
+                <span id="icoMenuWrap"></span>
+                <span>Menu</span>
+              </button>
+              <div class="search-box">
+                <label for="globalSearch" class="sr-only">Cari materi dosen, modul, atau referensi</label>
+                <input id="globalSearch" class="search-input" type="search" placeholder="Cari materi dosen, SLiMS, D&amp;M, TAM, atau referensi..." />
+                <span id="icoSearchWrap" class="search-icon"></span>
+              </div>
+            </div>
+
+            <div class="util-actions">
+              <span id="demoModeBadge" class="badge badge-warn hidden">Mode Demo Lokal</span>
+              <button type="button" id="refreshBtn" class="btn btn-sm" title="Segarkan data terbaru dari server"></button>
+              <button type="button" id="themeToggleBtn" class="btn btn-icon" aria-label="Ubah tema gelap atau terang"></button>
+              <button type="button" id="headerLoginBtn" class="btn btn-sm hidden">Masuk Akun</button>
+              <button type="button" id="quickLabBtn" class="btn btn-primary btn-sm"></button>
+            </div>
+          </header>
+
+          <div id="searchBanner" class="card hidden" role="region" aria-label="Hasil pencarian cepat">
+            <div class="sec-head" style="margin-bottom:8px">
+              <strong style="font-size:13px;color:var(--primary-text)">Hasil Pencarian Cepat</strong>
+              <button type="button" id="closeSearchBtn" class="btn btn-sm">Tutup</button>
+            </div>
+            <div id="searchResults" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+
+          <div id="pageSlot"></div>
+        </main>
+
+        <aside class="right-panel" aria-label="Utilitas belajar dan jadwal">
+          <div class="user-top">
+            <div style="min-width:0">
+              <div id="rightUserName" style="font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--text-heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Pengguna</div>
+              <div id="rightUserMeta" style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Prodi IPII</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" id="openPassModalBtn" class="btn btn-icon" aria-label="Ubah kata sandi akun" title="Ubah kata sandi"></button>
+              <div id="rightUserAvatar" class="avatar-circle" aria-hidden="true">U</div>
+            </div>
+          </div>
+
+          <section aria-label="Jadwal belajar">
+            <div class="sec-head" style="margin-bottom:10px">
+              <h2 style="font-size:14px">Jadwal Belajar</h2>
+              <span id="calMonthBadge" class="badge badge-indigo">Des</span>
+            </div>
+            <div id="calStrip" class="cal-strip"></div>
+            <button type="button" id="calActiveAgenda" class="card-subtle" style="width:100%;text-align:left;margin-top:10px;border:1px solid var(--border-soft)"></button>
+          </section>
+
+          <section aria-label="Referensi unggulan">
+            <div class="sec-head" style="margin-bottom:10px">
+              <h2 style="font-size:14px">Referensi Unggulan</h2>
+              <button type="button" id="rightSeeRefsBtn" class="btn btn-sm">Semua</button>
+            </div>
+            <div id="rightRefFeed" class="feed-box"></div>
+          </section>
+
+          <section aria-label="Akses cepat laboratorium">
+            <div class="sec-head" style="margin-bottom:10px">
+              <h2 style="font-size:14px">Siap Praktik</h2>
+            </div>
+            <div class="mini-labs">
+              <div class="mini-lab-card">
+                <div class="squircle" style="width:36px;height:36px;background:#2563EB" id="icoMiniLab1"></div>
+                <span>Lab Arsitektur</span>
+                <button type="button" class="btn btn-primary btn-sm btn-full" data-goto-lab="bab1:lab1">Buka</button>
+              </div>
+              <div class="mini-lab-card">
+                <div class="squircle" style="width:36px;height:36px;background:#C2410C" id="icoMiniLab2"></div>
+                <span>Lab Likert D&amp;M</span>
+                <button type="button" class="btn btn-primary btn-sm btn-full" data-goto-lab="bab2:lab2">Buka</button>
+              </div>
+              <div class="mini-lab-card">
+                <div class="squircle" style="width:36px;height:36px;background:#BE185D" id="icoMiniLab3"></div>
+                <span>Lab Pilih Model</span>
+                <button type="button" class="btn btn-primary btn-sm btn-full" data-goto-lab="bab3:lab3">Buka</button>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div id="modalRoot" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2 id="modalTitle" style="font-size:16px">Pratinjau</h2>
+          <button type="button" id="modalCloseBtn" class="btn btn-sm">Tutup</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/config.js?v=2.1.0"></script>
+  <script defer src="js/ikon.js?v=2.1.0"></script>
+  <script defer src="js/data-akademik.js?v=2.1.0"></script>
+  <script defer src="js/charts.js?v=2.1.0"></script>
+  <script defer src="js/importer.js?v=2.1.0"></script>
+  <script defer src="js/demo-adapter.js?v=2.1.0"></script>
+  <script defer src="js/api-data.js?v=2.1.0"></script>
+  <script defer src="js/app.js?v=2.1.0"></script>
+</body>
+</html>
